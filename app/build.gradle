@@ -1,0 +1,60 @@
+plugins {
+    id 'com.android.application'
+    id 'com.google.firebase.crashlytics'
+    id 'com.google.firebase.firebase-perf'
+    id 'com.google.gms.google-services'
+}
+
+android {
+    defaultConfig {
+        applicationId "tk.therealsuji.vtopchennai"
+        javaCompileOptions {
+            annotationProcessorOptions {
+                arguments += ["room.schemaLocation": "$projectDir/schemas".toString()]
+            }
+        }
+        minSdkVersion 24
+        targetSdkVersion 36
+        compileSdkVersion 35
+        versionCode 38
+        versionName "4.3.10"
+    }
+
+    buildTypes {
+        dev {
+            initWith debug
+            matchingFallbacks = ['debug']
+        }
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    namespace 'tk.therealsuji.vtopchennai'
+}
+
+dependencies {
+    implementation fileTree(dir: "libs", include: ["*.jar"])
+
+    implementation 'androidx.appcompat:appcompat:1.8.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.2.2'
+    implementation "androidx.core:core-splashscreen:1.2.0"
+    implementation 'androidx.room:room-runtime:2.8.5'
+    implementation 'androidx.room:room-rxjava3:2.8.5'
+    implementation 'androidx.security:security-crypto:1.1.0'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.2.0'
+
+    implementation platform('com.google.firebase:firebase-bom:34.19.0')
+    implementation 'com.google.android.material:material:1.14.0'
+    implementation 'com.google.firebase:firebase-analytics'
+    implementation 'com.google.firebase:firebase-crashlytics'
+    implementation 'com.google.firebase:firebase-perf'
+
+    implementation 'io.noties.markwon:core:4.6.2'
+
+    implementation 'io.reactivex.rxjava3:rxandroid:3.0.2'
+
+    devImplementation 'com.squareup.leakcanary:leakcanary-android:2.14'
+
+    annotationProcessor 'androidx.room:room-compiler:2.8.5'
+}

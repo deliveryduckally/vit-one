@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="utf-8"?><!DOCTYPE resources [<!ENTITY app_name "Vit One">]>
+
+<resources>
+    <string name="app_name">&app_name;</string>
+
+    <!-- LoginActivity Strings -->
+    <string name="login_header">Login</string>
+    <string name="login_description">Sign in using your VTOP credentials</string>
+    <string name="username">Username</string>
+    <string name="password">Password</string>
+    <string name="sign_in">Sign In</string>
+    <string name="privacy">Privacy Policy</string>
+
+    <!-- MainActivity Strings -->
+    <string name="home">Home</string>
+    <string name="performance">Performance</string>
+    <string name="extras">Extras</string>
+    <string name="profile">Profile</string>
+    <string name="extra_features">Extra Features</string>
+    <string name="check">Check</string>
+    <string name="visible">Visible</string>
+    <string name="hidden">Hidden</string>
+    <string name="pin">Pin</string>
+    <string name="unpin">Unpin</string>
+    <string name="pinned">Pinned</string>
+
+    <!-- HomeFragment Strings -->
+    <string name="morning_greeting">Good Morning,</string>
+    <string name="afternoon_greeting">Good Afternoon,</string>
+    <string name="evening_greeting">Good Evening,</string>
+    <string name="name">JOHN DOE</string>
+    <string name="add_profile_photo">Add profile photo</string>
+    <string name="profile_photo">Profile photo</string>
+    <string name="profile_photo_uploaded">Profile photo updated.</string>
+    <string name="profile_photo_failed">Could not use this profile photo.</string>
+    <string name="upload_profile_photo">Upload profile photo</string>
+    <string name="profile_photo_info">• Accepted: JPG, PNG or WebP.\n• Maximum file size: 12 MB.\n• Source: up to 8192 × 8192 pixels.\n• Drag to choose a square portion.\n• Output: 512 × 512 square.</string>
+    <string name="profile_photo_enabled">Use profile photo</string>
+    <string name="spotlight">Spotlight</string>
+    <string name="overall_attendance">Overall Attendance</string>
+    <string name="total_credits">Overall Credits&#10;Earned</string>
+    <string name="cgpa">CGPA</string>
+    <string name="show_cgpa">CGPA viewing</string>
+    <string name="days">Days of the week</string>
+    <string name="sunday">Sunday</string>
+    <string name="monday">Monday</string>
+    <string name="tuesday">Tuesday</string>
+    <string name="wednesday">Wednesday</string>
+    <string name="thursday">Thursday</string>
+    <string name="friday">Friday</string>
+    <string name="saturday">Saturday</string>
+
+    <!-- PerformanceFragment Strings -->
+    <string name="performance_header">Your Performance</string>
+    <string name="theory_weightage">Theory Weightage</string>
+    <string name="lab_weightage">Lab Weightage</string>
+    <string name="project_weightage">Project Weightage</string>
+    <string name="overall_course_score">Overall Course Score</string>
+    <string name="score">Score</string>
+    <string name="weightage">Weightage</string>
+    <string name="status">Status: &lt;b>%s&lt;/b></string>
+    <string name="average">Average: &lt;b>%f&lt;/b></string>
+
+    <!-- ProfileFragment Strings -->
+    <string name="profile_header">Your Profile</string>
+    <string name="personal">Personal</string>
+    <string name="application">Application</string>
+    <string name="courses">Courses</string>
+    <string name="exam_schedule">Exam Schedule</string>
+    <string name="staff">Staff</string>
+    <string name="sync_data">Sync Data</string>
+    <string name="semester">Semester</string>
+    <string name="notifications">Notifications</string>
+
+    <!-- Download Strings: Strings used while downloading data -->
+    <string name="vtop_service_description">Downloads data from VTOP.</string>
+    <string name="solve_captcha">Solve the captcha</string>
+    <string name="enter_captcha">Enter Captcha</string>
+    <string name="captcha_description">Image that shows the captcha code.</string>
+    <string name="recaptcha">reCaptcha</string>
+    <string name="verifying_human">Verifying if you are human</string>
+    <string name="select_semester">Select a semester</string>
+    <string name="semester_not_loaded">Sync to load semesters</string>
+    <string name="server_connect">Connecting to server</string>
+    <string name="captcha_wait">Waiting for captcha</string>
+    <string name="sign_in_attempt">Attempting to sign you in</string>
+    <string name="semester_wait">Waiting for semester</string>
+    <string name="downloading_profile">Downloading Profile</string>
+    <string name="downloading_timetable">Downloading Timetable</string>
+    <string name="downloading_courses">Downloading Course Info</string>
+    <string name="downloading_staff">Downloading Staff Info</string>
+    <string name="downloading_attendance">Downloading Attendance</string>
+    <string name="downloading_marks">Downloading Marks</string>
+    <string name="downloading_exam_schedule">Downloading Exam Schedule</string>
+    <string name="completing_sync">Completing sync</string>
+
+    <!-- Sync Dialog Strings -->
+    <string name="sync_title">Data Sync Required</string>
+    <string name="sync_message">You haven\'t refreshed your data in a while. It might be out of date.</string>
+    <string name="sync">Sync Data</string>
+
+    <!-- Appearance Dialog Strings -->
+    <string name="appearance">Appearance</string>
+    <string name="background_image">Background image</string>
+    <string name="upload_image">Upload image</string>
+    <string name="upload_background">Upload the background</string>
+    <string name="background_image_enabled">Use background image</string>
+    <string name="background_image_info">• Accepted: JPG, PNG or WebP.\n• Maximum file size: 12 MB.\n• Source: up to 8192 × 8192 pixels.\n• Drag to choose which portion appears.\n• Output: mobile screen ratio and resolution.</string>
+    <string name="background_image_uploaded">Background image updated.</string>
+    <string name="background_image_failed">Could not use this image.</string>
+    <string name="could_not_read_image">The selected image could not be read.</string>
+    <string name="image_too_large">The selected image is too large to process.</string>
+    <string name="choose_crop">Choose a portion</string>
+    <string name="choose_which_portion">Drag to choose which portion of the photo appears.</string>
+    <string name="apply">Apply</string>
+    <string name="theme_mode">Dark and light mode</string>
+    <string name="theme_mode_system">System</string>
+    <string name="theme_mode_light">Light</string>
+    <string name="theme_mode_dark">Dark</string>
+
+    <!-- Sign Out Dialog Strings -->
+    <string name="sign_out">Sign Out</string>
+    <string name="sign_out_text">Are you sure you want to sign out of this application? You can switch semesters without having to sign out.</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Empty State Strings -->
+    <string name="no_classes">Looks like you have the day off :)</string>
+    <string name="no_data">There\'s nothing here :(</string>
+    <string name="extras_coming_soon">More student tools are coming soon.</string>
+
+    <!-- Grade history -->
+    <string name="grade_history">Grade/Marks\nHistory</string>
+    <string name="grade_marks_history">Grade/Marks\nHistory</string>
+    <string name="grade">Grade</string>
+    <string name="grade_type">Grade Type</string>
+    <string name="avg">Avg</string>
+    <string name="std_deviation">Std Deviation</string>
+    <string name="range">Range</string>
+    <string name="marks">Marks</string>
+    <string name="assessment">Assessment</string>
+    <string name="subject_name">Subject Name</string>
+    <string name="subject_code">Subject Code</string>
+    <string name="credit">Credit</string>
+    <string name="credits_lpc">L / P / J / C</string>
+    <string name="class_strength">Class Strength</string>
+    <string name="grading_strength">Grading Strength</string>
+    <string name="class_avg">Class Average</string>
+    <string name="grand_total">Grand Total</string>
+    <string name="not_counted_in_gpa">Not Included in GPA/CGPA</string>
+    <string name="grading_absolute">Absolute</string>
+    <string name="grading_relative">Relative</string>
+    <string name="gpa">GPA</string>
+    <string name="course_type">Course Type</string>
+    <string name="select_subject">Select a Subject</string>
+    <string name="open">Open</string>
+    <string name="downloading_grade_history">Downloading grade history</string>
+    <string name="grade_history_loading">Fetching grade history…</string>
+    <string name="grade_history_empty">No grades found for this semester.</string>
+    <string name="grade_history_sync_required">First do a Fast Sync for Grade / Marks History, then come back here to view it.</string>
+    <string name="grade_history_error">Could not fetch grade history.</string>
+    <string name="scored">Scored</string>
+    <string name="scored_mark">Scored Mark</string>
+    <string name="max">Max</string>
+    <string name="weightage_mark">Weightage Mark</string>
+    <string name="max_mark">Max Mark</string>
+    <string name="history">History</string>
+    <string name="details">Details</string>
+    <string name="total">Total</string>
+
+    <!-- Liquid Glass Appearance Strings -->
+    <string name="background_color">Background</string>
+    <string name="text_color">Text color</string>
+    <string name="accent_color">Accent color</string>
+    <string name="choose_background_color">Choose a background</string>
+    <string name="choose_text_color">Choose a text color</string>
+    <string name="choose_accent_color">Choose an accent color</string>
+    <string name="no_marks">There\'s nothing here yet :(</string>
+    <string name="not_authenticated">Looks like you aren\'t signed in :(</string>
+
+    <!-- Other Strings & Strings used in multiple locations -->
+    <string name="lab">Lab</string>
+    <string name="project">Project</string>
+    <string name="theory">Theory</string>
+    <string name="go_back">Go Back</string>
+    <string name="submit">Submit</string>
+    <string name="faculty">Faculty: &lt;b>%s&lt;/b></string>
+    <string name="venue">Venue: &lt;b>%s&lt;/b></string>
+    <string name="class_number">Class number: &lt;b>%s&lt;/b></string>
+    <string name="date">Date: &lt;b>%s&lt;/b></string>
+    <string name="timings">Timings: &lt;b>%s - %s&lt;/b></string>
+    <string name="attendance">Attendance</string>
+    <string name="attendance_class_count">%1$d/%2$d attended</string>
+    <string name="view_attendance_details">Attendance details</string>
+    <string name="attendance_details">Classes attended</string>
+    <string name="attendance_type">Attendance type</string>
+    <string name="class_status">Status</string>
+    <string name="class_date">Date</string>
+    <string name="day_time">Day / time</string>
+    <string name="slot">Slot</string>
+    <string name="no_attendance_details">No class-wise attendance details available.</string>
+    <string name="na">NA</string>
+    <string name="permission_granted">Permission Granted</string>
+    <string name="permission_denied">Permission Denied</string>
+    <string name="notification_permission_granted">Hurray! You will now receive notifications on upcoming classes, exams and other events.</string>
+    <string name="notification_permission_denied">Permission Denied. You will not receive notifications on upcoming classes, exams or other events.</string>
+    <string name="downloading_file">Downloading &lt;b>%s&lt;/b></string>
+
+    <!-- Fast Sync -->
+    <string name="fast_sync">Fast Sync</string>
+    <string name="fast_sync_subtitle">Sync only what you need, quickly</string>
+    <string name="sync_now">Sync</string>
+    <string name="syncing">Syncing…</string>
+    <string name="sync_done">Sync complete</string>
+    <string name="sync_failed">Sync failed. Please try again.</string>
+    <string name="fs_attendance">Attendance</string>
+    <string name="fs_attendance_desc">Classes attended &amp; overall percentage</string>
+    <string name="fs_marks">Marks</string>
+    <string name="fs_marks_desc">Current semester assessment marks</string>
+    <string name="fs_performance">Performance</string>
+    <string name="fs_performance_desc">Subject-wise cumulative scores &amp; GPA</string>
+    <string name="fs_exams">Exam Schedule</string>
+    <string name="fs_exams_desc">Upcoming exam dates &amp; venues</string>
+    <string name="fs_basic">Basic Details</string>
+    <string name="fs_basic_desc">Name, CGPA &amp; credits earned</string>
+    <string name="fs_grade_history">Grade / Marks History</string>
+    <string name="fs_grade_history_desc">All semesters, grades &amp; assessment marks</string>
+    <string name="fs_journey">Academic Journey</string>
+    <string name="fs_journey_desc">CGPA, credits &amp; curriculum progress</string>
+    <string name="fs_other">More Data</string>
+    <string name="fs_other_desc">Timetable &amp; staff</string>
+    <string name="fs_marks_performance">Marks &amp; Performance</string>
+    <string name="fs_marks_performance_desc">Assessment marks, cumulative scores &amp; GPA</string>
+    <string name="fs_basic_more">Basic &amp; More Details</string>
+    <string name="fs_basic_more_desc">Name, CGPA, timetable &amp; staff</string>
+    <string name="fs_academic_calendar">Academic Calendar</string>
+    <string name="fs_academic_calendar_desc">Holidays &amp; day orders for the timetable</string>
+    <string name="fs_note">Related data needed for a correct sync is included automatically. Tap a running sync to cancel it.</string>
+    <string name="sync_timed_out_title">Sync didn\'t finish</string>
+    <string name="sync_timed_out_message">This sync took too long and was stopped. Your saved data is unchanged — you can try again.</string>
+    <string name="sync_cancelled">Sync cancelled</string>
+    <string name="retry">Retry</string>
+
+    <!-- EventHub -->
+    <string name="event_hub">EventHub</string>
+    <string name="event_hub_events">%1$d events</string>
+    <string name="event_hub_updated_on">Updated %1$s</string>
+    <string name="event_hub_refresh">Refresh</string>
+    <string name="event_hub_syncing">Refreshing…</string>
+    <string name="event_details">Event Details</string>
+    <string name="event_hub_empty">No events cached yet. Pull a refresh while online to fetch today\'s events.</string>
+    <string name="event_hub_load_failed">Couldn\'t load this event. Check your connection and try again.</string>
+    <string name="event_conducted_by">Conducted by</string>
+    <string name="event_register_note">Team creation and registration are available on the EventHub website.</string>
+    <string name="register_on_eventhub">Register on EventHub</string>
+    <string name="register_redirect_note">You\'ll be taken to EventHub in your browser to complete registration.</string>
+    <string name="event_date_label">Date</string>
+    <string name="event_time_label">Time</string>
+    <string name="event_venue_label">Venue</string>
+    <string name="participants">Participants</string>
+
+    <!-- Academic Calendar -->
+    <string name="academic_calendar">Academic Calendar</string>
+    <string name="calendar_select_month">Select month</string>
+    <string name="calendar_syncing">Loading calendar…</string>
+    <string name="calendar_no_data">No calendar data for this date yet. Sync to load the academic calendar.</string>
+    <string name="calendar_no_classes">No classes on this day</string>
+
+    <!-- Academic Journey -->
+    <string name="academic_journey">Academic Journey</string>
+    <string name="overall_performance">OVERALL\nPERFORMANCE</string>
+    <string name="complete">Complete</string>
+    <string name="cumulative_gpa">Cumulative GPA</string>
+    <string name="credits_earned">Credits Earned</string>
+    <string name="total_courses">Total Courses</string>
+    <string name="pass_rate">Pass Rate</string>
+    <string name="grade_distribution">Grade Distribution</string>
+    <string name="semester_performance">Semester Performance</string>
+    <string name="curriculum_details">Curriculum Details</string>
+    <string name="basket_details">Basket Details</string>
+    <string name="earned">Earned</string>
+    <string name="in_progress">In Progress</string>
+    <string name="required">Required</string>
+    <string name="completed">Completed</string>
+    <string name="ongoing">Ongoing</string>
+    <string name="not_started">Not Started</string>
+    <string name="not_counted_in_cgpa_note">* Not counted in CGPA</string>
+    <string name="journey_sync_required">First do a Fast Sync for Academic Journey, then come back here to view it.</string>
+    <string name="courses_count">%1$d courses</string>
+    <string name="credits_label">%1$s credits</string>
+
+    <!-- CGPA Predictor -->
+    <string name="cgpa_predictor">CGPA Predictor</string>
+    <string name="estimator">Estimator</string>
+    <string name="predictor">Predictor</string>
+    <string name="estimator_subtitle">Find what GPA you need this semester to reach your target CGPA</string>
+    <string name="predictor_subtitle">Predict your CGPA after this semester</string>
+    <string name="current_cgpa">Current CGPA</string>
+    <string name="your_cumulative_gpa">Your cumulative GPA</string>
+    <string name="completed_credits">Completed Credits</string>
+    <string name="credits_earned_total">Credits earned / Total required</string>
+    <string name="credits_earned_so_far">Credits earned so far</string>
+    <string name="current_semester_credits">Current Semester Credits</string>
+    <string name="credits_in_current_semester">Credits in current semester</string>
+    <string name="credits_enrolled">Credits enrolled this semester</string>
+    <string name="target_cgpa">Target CGPA</string>
+    <string name="enter_desired_cgpa">Enter your desired CGPA</string>
+    <string name="expected_gpa">Expected GPA</string>
+    <string name="predicted_gpa">Your predicted GPA this semester</string>
+    <string name="estimate_required_gpa">Estimate Required GPA</string>
+    <string name="predict_future_cgpa">Predict Future CGPA</string>
+    <string name="required_gpa">Required GPA</string>
+    <string name="needed_this_semester">Needed this semester</string>
+    <string name="projected_cgpa">Projected CGPA</string>
+    <string name="after_this_semester">After this semester</string>
+    <string name="range_label">Range: 0.0 - 10.0</string>
+    <string name="difficulty">Difficulty: %1$s</string>
+    <string name="diff_easy">Easy</string>
+    <string name="diff_moderate">Moderate</string>
+    <string name="diff_hard">Hard</string>
+    <string name="diff_very_hard">Very Hard</string>
+    <string name="diff_impossible">Impossible</string>
+    <string name="points_change">%1$s points</string>
+    <string name="equivalent_percent">Equivalent to %1$s%%</string>
+    <string name="enter_valid_values">Please enter valid values to continue.</string>
+    <string name="target_already">Your target is already within reach at your current CGPA.</string>
+</resources>

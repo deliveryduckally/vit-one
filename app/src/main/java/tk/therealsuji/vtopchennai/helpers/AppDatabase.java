@@ -1,0 +1,135 @@
+package tk.therealsuji.vtopchennai.helpers;
+
+import android.content.Context;
+
+import androidx.annotation.NonNull;
+import androidx.room.AutoMigration;
+import androidx.room.Database;
+import androidx.room.Room;
+import androidx.room.RoomDatabase;
+import androidx.room.migration.Migration;
+import androidx.sqlite.db.SupportSQLiteDatabase;
+
+import tk.therealsuji.vtopchennai.interfaces.AttendanceDao;
+import tk.therealsuji.vtopchennai.interfaces.AttendanceDetailDao;
+import tk.therealsuji.vtopchennai.interfaces.CoursesDao;
+import tk.therealsuji.vtopchennai.interfaces.ExamsDao;
+import tk.therealsuji.vtopchennai.interfaces.MarksDao;
+import tk.therealsuji.vtopchennai.interfaces.ReceiptsDao;
+import tk.therealsuji.vtopchennai.interfaces.SpotlightDao;
+import tk.therealsuji.vtopchennai.interfaces.StaffDao;
+import tk.therealsuji.vtopchennai.interfaces.TimetableDao;
+import tk.therealsuji.vtopchennai.models.Attendance;
+import tk.therealsuji.vtopchennai.models.AttendanceDetail;
+import tk.therealsuji.vtopchennai.models.Course;
+import tk.therealsuji.vtopchennai.models.CumulativeMark;
+import tk.therealsuji.vtopchennai.models.Exam;
+import tk.therealsuji.vtopchennai.models.Mark;
+import tk.therealsuji.vtopchennai.models.Receipt;
+import tk.therealsuji.vtopchennai.models.Slot;
+import tk.therealsuji.vtopchennai.models.Spotlight;
+import tk.therealsuji.vtopchennai.models.Staff;
+import tk.therealsuji.vtopchennai.models.Timetable;
+
+@Database(
+        entities = {
+                Attendance.class,
+                AttendanceDetail.class,
+                Course.class,
+                CumulativeMark.class,
+                Exam.class,
+                Mark.class,
+                Receipt.class,
+                Slot.class,
+                Spotlight.class,
+                Staff.class,
+                Timetable.class
+        },
+        version = 5,
+        autoMigrations = {
+                @AutoMigration(from = 1, to = 2),
+        }
+)
+public abstract class AppDatabase extends RoomDatabase {
+    public static AppDatabase instance;
+
+    public static synchronized AppDatabase getInstance(Context context) {
+        if (instance == null) {
+            instance = Room.databaseBuilder(context.getApplicationContext(),
+                    AppDatabase.class, "vit_student")
+                    .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                    .fallbackToDestructiveMigration()
+                    .build();
+        }
+
+        return instance;
+    }
+
+    public static synchronized void deleteDatabase(Context context) {
+        if (instance != null) {
+            instance.close();
+        }
+
+        instance = null;
+        context.deleteDatabase("vit_student");
+        context.deleteDatabase("vtop"); // Delete the deprecated database (used till < v4.0)
+    }
+
+    public abstract AttendanceDao attendanceDao();
+
+    public abstract AttendanceDetailDao attendanceDetailDao();
+
+    public abstract CoursesDao coursesDao();
+
+    public abstract ExamsDao examsDao();
+
+    public abstract MarksDao marksDao();
+
+    public abstract ReceiptsDao receiptsDao();
+
+    public abstract SpotlightDao spotlightDao();
+
+    public abstract StaffDao staffDao();
+
+    public abstract TimetableDao timetableDao();
+
+    // Manual Migrations
+    static final Migration MIGRATION_2_3 = new Migration(2, 3) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            database.execSQL("ALTER TABLE receipts RENAME TO receipts_old");
+            database.execSQL("CREATE TABLE receipts (number INTEGER NOT NULL PRIMARY KEY, amount REAL, date INTEGER)");
+            database.execSQL("INSERT INTO receipts (number, amount) SELECT number, amount FROM receipts_old");
+            database.execSQL("UPDATE receipts SET date = 0");
+            database.execSQL("DROP TABLE receipts_old");
+        }
+    };
+
+    static final Migration MIGRATION_3_4 = new Migration(3, 4) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            database.execSQL("DROP TABLE IF EXISTS attachments");
+            database.execSQL("DROP TABLE IF EXISTS assignments");
+        }
+    };
+
+    static final Migration MIGRATION_4_5 = new Migration(4, 5) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            database.execSQL("ALTER TABLE attendance ADD COLUMN attendance_type TEXT");
+            database.execSQL("ALTER TABLE attendance ADD COLUMN class_number TEXT");
+            database.execSQL("CREATE TABLE IF NOT EXISTS attendance_details (" +
+                    "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "attendance_id INTEGER, " +
+                    "class_date TEXT, " +
+                    "day_time TEXT, " +
+                    "slot TEXT, " +
+                    "attendance_type TEXT, " +
+                    "status TEXT, " +
+                    "details TEXT, " +
+                    "FOREIGN KEY(attendance_id) REFERENCES attendance(id) ON UPDATE NO ACTION ON DELETE CASCADE" +
+                    ")");
+            database.execSQL("CREATE INDEX IF NOT EXISTS index_attendance_details_attendance_id ON attendance_details(attendance_id)");
+        }
+    };
+}
