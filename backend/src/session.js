@@ -53,7 +53,8 @@ class Session {
     try {
       res = await fetch(this.url(path), { method, headers, body, redirect: 'follow' });
     } catch (e) {
-      throw new VtopError('vtop_unreachable', `Could not reach VTOP: ${e.message}`);
+      const cause = e.cause ? `${e.cause.code || ''} ${e.cause.message || ''}`.trim() : '';
+      throw new VtopError('vtop_unreachable', `Could not reach VTOP: ${e.message}${cause ? ` (${cause})` : ''}`);
     }
     this.storeCookies(res);
     const text = await res.text();
