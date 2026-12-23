@@ -1,0 +1,17 @@
+{
+  "name": "vtop-scraper-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Stateless VTOP scraping API for Vit One. POST username/password + service, get scraped JSON back. No browser, no cookies stored between requests.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test test/"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "pngjs": "^7.0.0"
+  }
+}

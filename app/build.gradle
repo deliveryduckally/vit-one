@@ -18,6 +18,13 @@ android {
         compileSdkVersion 35
         versionCode 38
         versionName "4.3.10"
+        // Backend scraping API (backend/ in this repo). Set in
+        // ~/.gradle/gradle.properties or local.properties:
+        //   backendBaseUrl=https://your-backend.example (no trailing /sync)
+        //   backendApiKey=<shared secret>
+        // Empty => the app uses the on-device WebView scraper as before.
+        buildConfigField "String", "BACKEND_BASE_URL", "\"${project.findProperty('backendBaseUrl') ?: ''}\""
+        buildConfigField "String", "BACKEND_API_KEY", "\"${project.findProperty('backendApiKey') ?: ''}\""
     }
 
     buildTypes {

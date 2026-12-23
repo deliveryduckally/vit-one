@@ -12,12 +12,15 @@ import android.graphics.Color;
 import android.graphics.ColorMatrixColorFilter;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.InsetDrawable;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.util.DisplayMetrics;
 import android.view.View;
 import android.webkit.WebView;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -53,6 +56,9 @@ public class VTOPHelper {
 
     GradeHistoryCallback gradeHistoryCallback;
     AcademicCalendarCallback academicCalendarCallback;
+    String pendingGradeHistorySemesterId;
+    String pendingGradeHistorySemesterName;
+    String pendingFastSyncItems;
 
     private final ServiceConnection serviceConnection = new ServiceConnection() {
         @Override
@@ -337,10 +343,169 @@ public class VTOPHelper {
 
     public void start() {
         this.autoCaptchaAttempts = 0;
+        this.initiator.onLoading(true);
+        if (tryBackendSync("global", null)) return;
+        startGlobalWithService();
+    }
+
+    private void startGlobalWithService() {
         this.vtopServiceIntent.removeExtra(VTOPService.EXTRA_FAST_SYNC_ITEMS);
         this.vtopServiceIntent.removeExtra(VTOPService.EXTRA_ACADEMIC_CALENDAR);
-        this.initiator.onLoading(true);
+        this.vtopServiceIntent.removeExtra(VTOPService.EXTRA_GRADE_HISTORY);
         ContextCompat.startForegroundService(this.context, this.vtopServiceIntent);
+    }
+
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+
+    /**
+     * Try the backend scraping API first (when configured at build time).
+     * Returns false when the backend is not configured, so the caller falls
+     * through to the WebView service. Backend errors the WebView flow can
+     * still handle (Google reCaptcha, backend unreachable, unsupported
+     * calendar) also fall back; only credential errors are terminal.
+     */
+    private boolean tryBackendSync(String mode, JSONObject payload) {
+        return tryBackendSync(mode, payload, null);
+    }
+
+    private boolean tryBackendSync(String mode, JSONObject payload, Runnable fallback) {
+        if (!BackendClient.isConfigured()) return false;
+        try {
+            BackendClient.sync(context, mode, payload, new BackendClient.Callback() {
+                @Override
+                public void onResult(JSONObject data) {
+                    try {
+                        if ("academic_calendar".equals(mode)) {
+                            JSONObject calendar = data.optJSONObject("academicCalendar");
+                            if (calendar == null || !calendar.optBoolean("supported", false)) {
+                                runOnMain(() -> {
+                                    if (fallback != null) fallback.run();
+                                    else startAcademicCalendarWithService();
+                                });
+                                return;
+                            }
+                            JSONObject stored = buildCalendarStored(calendar);
+                            AcademicCalendarStore.write(context.getApplicationContext(), stored);
+                            runOnMain(() -> {
+                                if (academicCalendarCallback != null) {
+                                    academicCalendarCallback.onAcademicCalendarResult(stored);
+                                }
+                                initiator.onLoading(false);
+                            });
+                            return;
+                        }
+
+                        BackendSync.persist(context, data, "global".equals(mode));
+                        if ("fast".equals(mode) && payload != null && payload.has("services")) {
+                            boolean wantsCalendar = false;
+                            JSONArray services = payload.optJSONArray("services");
+                            if (services != null) {
+                                for (int i = 0; i < services.length(); i++) {
+                                    if (VTOPService.SYNC_ACADEMIC_CALENDAR.equals(services.optString(i))) wantsCalendar = true;
+                                }
+                            }
+                            JSONObject calendar = data.optJSONObject("academicCalendar");
+                            if (wantsCalendar && (calendar == null || !calendar.optBoolean("supported", false))) {
+                                runOnMain(() -> {
+                                    initiator.onComplete();
+                                    startAcademicCalendarWithService();
+                                });
+                                return;
+                            }
+                        }
+                        if ("grade_history".equals(mode)) {
+                            JSONObject result = buildGradeHistoryResult(data, payload);
+                            runOnMain(() -> {
+                                if (gradeHistoryCallback != null) {
+                                    gradeHistoryCallback.onGradeHistoryResult(result);
+                                }
+                                initiator.onLoading(false);
+                            });
+                            return;
+                        }
+                        runOnMain(() -> {
+                            initiator.onSemestersUpdated();
+                            initiator.onComplete();
+                            initiator.onLoading(false);
+                        });
+                    } catch (Exception e) {
+                        runOnMain(() -> {
+                            Toast.makeText(context, "Sync failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                            initiator.onLoading(false);
+                        });
+                    }
+                }
+
+                @Override
+                public void onError(String code, String message) {
+                    if (BackendClient.ERROR_INVALID_CREDENTIALS.equals(code)) {
+                        runOnMain(() -> {
+                            initiator.onForceSignOut();
+                            initiator.onLoading(false);
+                        });
+                    } else if (BackendClient.ERROR_ACCOUNT_LOCKED.equals(code)) {
+                        runOnMain(() -> {
+                            Toast.makeText(context, message, Toast.LENGTH_LONG).show();
+                            initiator.onLoading(false);
+                        });
+                    } else if (fallback != null) {
+                        runOnMain(fallback);
+                    } else {
+                        runOnMain(VTOPHelper.this::startGlobalWithService);
+                    }
+                }
+            });
+            return true;
+        } catch (Exception | Error ignored) {
+            return false;
+        }
+    }
+
+    private void runOnMain(Runnable runnable) {
+        mainHandler.post(runnable);
+    }
+
+    private JSONObject buildCalendarStored(JSONObject calendar) throws Exception {
+        JSONObject stored = new JSONObject();
+        JSONObject months = calendar.optJSONObject("months");
+        JSONObject normalized = new JSONObject();
+        if (months != null) {
+            java.util.Iterator<String> labels = months.keys();
+            while (labels.hasNext()) {
+                String label = labels.next();
+                normalized.put(AcademicCalendarStore.monthKey(label), months.optJSONObject(label));
+            }
+        }
+        stored.put("semesterName", calendar.optString("semesterName", ""));
+        stored.put("classGroup", calendar.optString("classGroup", ""));
+        stored.put("months", normalized);
+        stored.put("fetchedAt", System.currentTimeMillis());
+        return stored;
+    }
+
+    private JSONObject buildGradeHistoryResult(JSONObject data, JSONObject payload) throws Exception {
+        JSONObject gradeHistory = data.optJSONObject("gradeHistory");
+        JSONObject result = new JSONObject();
+        if (gradeHistory == null) {
+            result.put("error", "No grade history in backend response");
+            return result;
+        }
+        boolean listOnly = payload != null && payload.optBoolean("listOnly", false);
+        boolean single = payload != null && payload.optBoolean("singleSemester", false);
+        if (listOnly) {
+            result.put("semesters", gradeHistory.optJSONArray("semesters") == null
+                    ? new JSONArray() : gradeHistory.optJSONArray("semesters"));
+            result.put("error", "");
+            return result;
+        }
+        JSONObject scan = gradeHistory.optJSONObject("single");
+        if (single && scan != null) return scan;
+        result.put("semesters", gradeHistory.optJSONArray("semesters") == null
+                ? new JSONArray() : gradeHistory.optJSONArray("semesters"));
+        result.put("scans", gradeHistory.optJSONObject("scans") == null
+                ? new JSONObject() : gradeHistory.optJSONObject("scans"));
+        result.put("error", "");
+        return result;
     }
 
     /**
@@ -349,9 +514,31 @@ public class VTOPHelper {
     public void startGradeHistory(@Nullable String semesterId, @Nullable String semesterName, GradeHistoryCallback callback) {
         this.autoCaptchaAttempts = 0;
         this.gradeHistoryCallback = callback;
+        this.pendingGradeHistorySemesterId = semesterId;
+        this.pendingGradeHistorySemesterName = semesterName;
         this.initiator.onLoading(true);
 
+        try {
+            JSONObject payload = new JSONObject();
+            if (semesterId == null || semesterId.isEmpty()) {
+                payload.put("listOnly", true);
+            } else {
+                payload.put("singleSemester", true);
+                payload.put("semesterId", semesterId);
+                if (semesterName != null) payload.put("semesterName", semesterName);
+            }
+            if (tryBackendSync("grade_history", payload, this::startGradeHistoryWithService)) return;
+        } catch (Exception ignored) {
+        }
+        startGradeHistoryWithService();
+    }
+
+    private void startGradeHistoryWithService() {
+        this.vtopServiceIntent.removeExtra(VTOPService.EXTRA_FAST_SYNC_ITEMS);
+        this.vtopServiceIntent.removeExtra(VTOPService.EXTRA_ACADEMIC_CALENDAR);
         this.vtopServiceIntent.putExtra(VTOPService.EXTRA_GRADE_HISTORY, true);
+        String semesterId = pendingGradeHistorySemesterId;
+        String semesterName = pendingGradeHistorySemesterName;
         if (semesterId != null && !semesterId.isEmpty()) {
             this.vtopServiceIntent.putExtra(VTOPService.EXTRA_GRADE_HISTORY_SEMESTER, semesterId);
         } else {
@@ -373,9 +560,25 @@ public class VTOPHelper {
     public void startFastSync(String items) {
         this.autoCaptchaAttempts = 0;
         this.initiator.onLoading(true);
+        this.pendingFastSyncItems = items;
+        try {
+            JSONObject payload = new JSONObject();
+            JSONArray services = new JSONArray();
+            for (String item : items.split(",")) {
+                String trimmed = item.trim();
+                if (!trimmed.isEmpty()) services.put(trimmed);
+            }
+            payload.put("services", services);
+            if (tryBackendSync("fast", payload, this::startFastSyncWithService)) return;
+        } catch (Exception ignored) {
+        }
+        startFastSyncWithService();
+    }
+
+    private void startFastSyncWithService() {
         this.vtopServiceIntent.removeExtra(VTOPService.EXTRA_GRADE_HISTORY);
         this.vtopServiceIntent.removeExtra(VTOPService.EXTRA_ACADEMIC_CALENDAR);
-        this.vtopServiceIntent.putExtra(VTOPService.EXTRA_FAST_SYNC_ITEMS, items);
+        this.vtopServiceIntent.putExtra(VTOPService.EXTRA_FAST_SYNC_ITEMS, pendingFastSyncItems);
         ContextCompat.startForegroundService(this.context, this.vtopServiceIntent);
     }
 
@@ -384,6 +587,11 @@ public class VTOPHelper {
         this.autoCaptchaAttempts = 0;
         this.academicCalendarCallback = callback;
         this.initiator.onLoading(true);
+        if (tryBackendSync("academic_calendar", null, this::startAcademicCalendarWithService)) return;
+        startAcademicCalendarWithService();
+    }
+
+    private void startAcademicCalendarWithService() {
         this.vtopServiceIntent.removeExtra(VTOPService.EXTRA_GRADE_HISTORY);
         this.vtopServiceIntent.removeExtra(VTOPService.EXTRA_FAST_SYNC_ITEMS);
         this.vtopServiceIntent.putExtra(VTOPService.EXTRA_ACADEMIC_CALENDAR, true);
