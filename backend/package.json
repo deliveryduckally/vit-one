@@ -9,9 +9,12 @@
     "dev": "node --watch src/server.js",
     "test": "node --test test/"
   },
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
     "cheerio": "^1.0.0",
-    "pngjs": "^7.0.0"
+    "pngjs": "^7.0.0",
+    "undici": "^6.29.2"
   }
 }

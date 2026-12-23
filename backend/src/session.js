@@ -1,7 +1,30 @@
 'use strict';
 /** Stateless VTOP HTTP session: fresh cookie jar per request, no browser. */
+const fs = require('fs');
+const path = require('path');
+const tls = require('tls');
 const cheerio = require('cheerio');
 const { solveCaptchaPng } = require('./captcha');
+
+// VTOP's TLS chain omits the Sectigo intermediate, so Node's bundled roots
+// reject it (browsers/phones chain-build via AIA/OS stores). Ship the
+// intermediate (src/vtop-ca.pem, same cert as app's res/raw/trusted_ca.pem)
+// as an extra trust anchor alongside the defaults.
+let undiciFetch = null;
+let dispatcher = null;
+try {
+  const undici = require('undici');
+  const intermediate = fs.readFileSync(path.join(__dirname, 'vtop-ca.pem'), 'utf8');
+  const roots = tls.rootCertificates && tls.rootCertificates.length ? tls.rootCertificates : [];
+  dispatcher = new undici.Agent({ connect: { ca: [...roots, intermediate] } });
+  undici.setGlobalDispatcher(dispatcher);
+  // Node's built-in fetch may ignore an external undici dispatcher, so call
+  // undici's fetch (with the dispatcher explicitly) for VTOP requests.
+  undiciFetch = (url, opts = {}) => undici.fetch(url, { ...opts, dispatcher });
+} catch (e) {
+  console.warn('[vtop-backend] could not install CA dispatcher:', e.message);
+}
+const doFetch = undiciFetch || ((url, opts) => fetch(url, opts));
 
 const DEFAULT_UA =
   'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36';
@@ -51,7 +74,7 @@ class Session {
     }
     let res;
     try {
-      res = await fetch(this.url(path), { method, headers, body, redirect: 'follow' });
+      res = await doFetch(this.url(path), { method, headers, body, redirect: 'follow' });
     } catch (e) {
       const cause = e.cause ? `${e.cause.code || ''} ${e.cause.message || ''}`.trim() : '';
       throw new VtopError('vtop_unreachable', `Could not reach VTOP: ${e.message}${cause ? ` (${cause})` : ''}`);
@@ -147,7 +170,7 @@ class Session {
     if (!src) throw new VtopError('captcha_failed', 'Captcha image not found on login page.');
     if (src.startsWith('data:')) return Buffer.from(src.split(',')[1] || '', 'base64');
     const headers = { 'User-Agent': this.ua, Cookie: this.cookieHeader() };
-    const res = await fetch(this.url(src), { headers });
+    const res = await doFetch(this.url(src), { headers });
     this.storeCookies(res);
     return Buffer.from(await res.arrayBuffer());
   }
